@@ -19,6 +19,7 @@ concurrency:
 jobs:
   bump:
     name: Open schema bump pull request
+    # renovate: datasource=github-runners depName=ubuntu
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     # Writes go through the releaser App token so the pull request triggers CI.
