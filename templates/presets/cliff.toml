@@ -1,18 +1,18 @@
-# Shared git-cliff configuration for Roastbook repositories (copy to cliff.toml
-# in the repository root). The release workflow passes --tag-pattern for the
-# chosen version scheme; tag_pattern here keeps local runs consistent.
+# Shared git-cliff configuration for Roastbook repositories. The release workflow
+# passes --tag-pattern for the chosen version scheme; tag_pattern here keeps local
+# runs consistent.
 # https://git-cliff.org/docs/configuration
 
 [changelog]
 header = ""
 body = """
-{% for group, commits in commits | group_by(attribute="group") %}
+{% raw %}{% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group | striptags | trim | upper_first }}
 {% for commit in commits %}
 - {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{% if commit.breaking %}[**breaking**] {% endif %}\
 {{ commit.message | split(pat="\n") | first | trim }}\
 {% endfor %}
-{% endfor %}
+{% endfor %}{% endraw %}
 """
 trim = true
 
@@ -41,4 +41,5 @@ sort_commits = "oldest"
 [bump]
 initial_tag = "v0.1.0"
 features_always_bump_minor = true
-breaking_always_bump_major = true
+# Before 1.0, a breaking change bumps the minor version.
+breaking_always_bump_major = false
