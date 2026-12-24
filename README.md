@@ -179,9 +179,16 @@ Presets that Orcastrate does not sync (it only manages `.github/workflows/`):
   Libraries such as `@roastbook/ui` extend
   `github>michidk/workflows//templates/presets/renovate-library` instead: it keeps
   compatible version ranges for consumers rather than pinning exact versions.
-- `templates/presets/cliff.toml`: git-cliff configuration for `release.yml`.
-  Copy it to `cliff.toml` in the repository root; it accepts both `vX.Y.Z` and
-  `YYYY.MM.DD.N` tags.
+- `templates/presets/cliff.toml`: git-cliff configuration for `release.yml`. It
+  accepts both `vX.Y.Z` and `YYYY.MM.DD.N` tags, and before 1.0 a breaking change
+  bumps the minor version. Orcastrate keeps a repository's `cliff.toml` in sync
+  (`extra_files`) once the file starts with:
+
+  ```toml
+  # @orcastrate
+  # template: presets/cliff
+  # @end-orcastrate
+  ```
 
 ### Pinned commit of this repository
 
@@ -223,7 +230,7 @@ the Roastbook org.
    # @end-orcastrate
    ```
 
-4. Copy `templates/presets/cliff.toml` to `cliff.toml` when the repository releases.
+4. When the repository releases, add `cliff.toml` with the `presets/cliff` header above.
 5. Add `.github/renovate.json5` extending `github>michidk/workflows//templates/presets/renovate`
    (`renovate-library` for libraries).
 6. For Pages sites, add the repository to `scripts/repo-metadata.sh` and run it.

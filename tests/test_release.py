@@ -16,8 +16,9 @@ SCRIPT = step_script('.github/workflows/release.yml', 'Calculate version and rel
 # A fixed "today" (through a date stub) so the date tests cannot flake at midnight UTC.
 TODAY = date(2026, 3, 4)
 CLIFF = os.environ.get('GIT_CLIFF', shutil.which('git-cliff'))
-# The shared preset, so the tests also cover its tag pattern and parsers.
-CONFIG = (ROOT / 'templates/presets/cliff.toml').read_text()
+# The shared preset as Orcastrate renders it (the raw block only escapes Tera),
+# so the tests also cover its tag pattern and parsers.
+CONFIG = (ROOT / 'templates/presets/cliff.toml').read_text().replace('{% raw %}', '').replace('{% endraw %}', '')
 
 
 class ReleaseTest(unittest.TestCase):
@@ -66,7 +67,7 @@ class SemverReleaseTest(ReleaseTest):
     def test_automatic_bumps(self):
         self.git('tag', 'v0.1.0')
         for message, expected in [('fix: bug', 'v0.1.1'), ('feat: addition', 'v0.2.0'),
-                                  ('feat!: breaking API', 'v1.0.0')]:
+                                  ('feat!: breaking API', 'v0.2.0')]:
             self.commit(message)
             result, output = self.calculate()
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -102,7 +103,14 @@ class SemverReleaseTest(ReleaseTest):
         self.commit('chore!: require a new runtime')
         result, output = self.calculate()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(output['tag'], 'v1.0.0')
+        self.assertEqual(output['tag'], 'v0.2.0')
+
+    def test_breaking_change_after_one_bumps_major(self):
+        self.git('tag', 'v1.2.3')
+        self.commit('feat!: breaking API')
+        result, output = self.calculate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output['tag'], 'v2.0.0')
 
     def test_unrelated_latest_tag_is_rejected(self):
         self.git('checkout', '-b', 'other')

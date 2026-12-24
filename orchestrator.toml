@@ -2,6 +2,7 @@
 templates_dir = "templates"
 branch_prefix = "orcastrate/sync"
 pr_label = "orcastrate"
+extra_files = ["cliff.toml"]
 
 # Repositories in the Roastbook org with the `managed-workflows` topic.
 [discovery]
